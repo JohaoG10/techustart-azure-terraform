@@ -41,6 +41,17 @@ terraform apply techustart.tfplan
 
 La restricción `~> 4.0` admite versiones 4.x del proveedor AzureRM y excluye 5.x. Terraform registra la versión exacta y sus sumas de verificación en `.terraform.lock.hcl` al inicializar. Ese archivo se versiona junto con el código para instalar la misma versión en futuras ejecuciones. Para actualizar el proveedor de forma deliberada, ejecuta `terraform init -upgrade` y revisa el cambio del lock y el resultado del plan.
 
+## Despliegue de la demostración
+
+La prueba en Azure for Students se completó en **Spain Central** con **Standard_B2ats_v2**. La suscripción restringía East US y Azure devolvió `SkuNotAvailable` para `Standard_B1s` en las regiones probadas. Para reproducir la configuración que funcionó, genera el plan con estos valores:
+
+```powershell
+terraform plan -var 'azure_region=spaincentral' -var 'tamano_vm=Standard_B2ats_v2' -out techustart.tfplan
+terraform apply techustart.tfplan
+```
+
+Se verificó que la VM estaba en ejecución, que Apache devolvía `HTTP 200 OK` por la IP pública y que las reglas efectivas de Azure permitían únicamente TCP/80 de entrada. Para eliminar este despliegue, usa los mismos valores de región y tamaño con `terraform destroy -var 'azure_region=spaincentral' -var 'tamano_vm=Standard_B2ats_v2'` y conserva el estado original.
+
 ## Comprobar Apache
 
 ```powershell
