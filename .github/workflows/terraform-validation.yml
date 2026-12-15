@@ -1,0 +1,26 @@
+name: Validar Terraform
+on: [push]
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.13.5
+          terraform_wrapper: false
+      - name: Validar la configuracion
+        run: |
+          mkdir -p "$HOME/.ssh"
+          ssh-keygen -q -t rsa -b 3072 -N '' -f "$HOME/.ssh/techustart_azure"
+          bash -n install-apache.sh
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false
+          terraform validate -no-color
+          terraform providers lock -platform=windows_amd64 -platform=linux_amd64 -platform=darwin_arm64
+          printf '\nLOCK_FILE_BEGIN\n'
+          cat .terraform.lock.hcl
+          printf '\nLOCK_FILE_END\n'
